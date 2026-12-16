@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Móvel Rápido — gerador de números de telemóvel PT para testes</title>
+<meta name="description" content="Gera números de telemóvel portugueses com formato válido, para testar formulários e sites.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #fff; --ink: #1d1f1c; --muted: #6b6f68;
+    --line: #dcdfd8; --accent: #0a7a4b; --accent-ink: #fff; --warn: #8a5a00; --warn-bg: #fff6e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141613; --card: #1d201c; --ink: #e9ece6; --muted: #9aa095;
+      --line: #30352e; --accent: #2fbf7d; --accent-ink: #0b1a12; --warn: #f2c66b; --warn-bg: #2a2416;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; padding: 32px 16px;
+  }
+  main { width: 100%; max-width: 560px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .number {
+    font: 600 2.1rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums; letter-spacing: .02em;
+    text-align: center; padding: 18px 8px; border-radius: 10px; border: 1px dashed var(--line);
+    cursor: pointer; user-select: all; word-break: break-all;
+  }
+  .number:hover { border-color: var(--accent); }
+  .hint { text-align: center; color: var(--muted); font-size: .85rem; min-height: 1.3em; margin: 8px 0 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  button {
+    font: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 10px 16px; cursor: pointer; transition: transform .08s, border-color .15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: scale(.97); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; flex: 1; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  select, input {
+    font: inherit; width: 100%; padding: 9px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } .number { font-size: 1.6rem; } }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  textarea {
+    width: 100%; min-height: 160px; margin-top: 12px; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font: .95rem/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical;
+  }
+  .result { margin-top: 8px; font-weight: 600; min-height: 1.5em; }
+  .ok { color: var(--accent); } .bad { color: #c0392b; }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: .85rem; }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📱 Móvel Rápido</h1>
+  <p class="sub">Números de telemóvel portugueses com formato válido, para testar sites e formulários.</p>
+
+  <section class="card">
+    <div id="number" class="number" title="Clica para copiar" tabindex="0" role="button" aria-label="Número gerado, clica para copiar"></div>
+    <p id="hint" class="hint" aria-live="polite">Clica no número para copiar</p>
+
+    <div class="grid" style="margin-top:16px">
+      <div>
+        <label for="prefix">Prefixo</label>
+        <select id="prefix">
+          <option value="any">Qualquer (91/92/93/96)</option>
+          <option value="91">91</option>
+          <option value="92">92</option>
+          <option value="93">93</option>
+          <option value="96">96</option>
+        </select>
+      </div>
+      <div>
+        <label for="format">Formato</label>
+        <select id="format">
+          <option value="plain">912345678</option>
+          <option value="spaced">912 345 678</option>
+          <option value="intl">+351912345678</option>
+          <option value="intlSpaced">+351 912 345 678</option>
+          <option value="intl00">00351912345678</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="gen" class="primary">Gerar novo</button>
+      <button id="copy">Copiar</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Gerar em massa</h2>
+    <div class="row" style="margin-top:0">
+      <input id="qty" type="number" min="1" max="1000" value="10" style="width:110px" aria-label="Quantidade">
+      <button id="bulk">Gerar lista</button>
+      <button id="copyBulk">Copiar lista</button>
+    </div>
+    <textarea id="list" readonly aria-label="Lista de números"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>Validar formato</h2>
+    <input id="check" type="text" inputmode="tel" placeholder="ex.: +351 912 345 678" autocomplete="off">
+    <div id="checkResult" class="result" aria-live="polite"></div>
+  </section>
+
+  <p class="note">
+    ⚠️ Os números de telemóvel não têm dígito de controlo (ao contrário do NIF ou do CC).
+    "Válido" quer dizer apenas que o formato e o prefixo estão corretos.
+    Um número gerado pode pertencer a uma pessoa real. Usa-os só em ambientes de teste —
+    não lhes envies SMS nem lhes ligues.
+  </p>
+
+  <footer>Tudo corre no teu browser. Nada é enviado para nenhum servidor.</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const MOBILE_PREFIXES = ["91", "92", "93", "96"];
+  const MAX_BULK = 1000;
+
+  const $ = (id) => document.getElementById(id);
+  const numberEl = $("number"), hintEl = $("hint");
+  const prefixEl = $("prefix"), formatEl = $("format");
+
+  // Uniform random integer in [0, max) with no modulo bias.
+  const randomInt = (max) => {
+    const limit = Math.floor(0x100000000 / max) * max;
+    const buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % max;
+  };
+
+  const generateDigits = () => {
+    const choice = prefixEl.value;
+    const prefix = choice === "any" ? MOBILE_PREFIXES[randomInt(MOBILE_PREFIXES.length)] : choice;
+    let rest = "";
+    for (let i = 0; i < 7; i++) rest += randomInt(10);
+    return prefix + rest;
+  };
+
+  const spaced = (d) => `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+
+  const format = (d) => {
+    switch (formatEl.value) {
+      case "spaced": return spaced(d);
+      case "intl": return "+351" + d;
+      case "intlSpaced": return "+351 " + spaced(d);
+      case "intl00": return "00351" + d;
+      default: return d;
+    }
+  };
+
+  let currentDigits = "";
+
+  const render = () => { numberEl.textContent = format(currentDigits); };
+  const generate = () => { currentDigits = generateDigits(); render(); hintEl.textContent = "Clica no número para copiar"; };
+
+  const copyText = async (text, msg) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      hintEl.textContent = msg;
+    } catch {
+      hintEl.textContent = "Não foi possível copiar. Seleciona e copia à mão.";
+    }
+  };
+
+  const copyCurrent = () => copyText(numberEl.textContent, `Copiado: ${numberEl.textContent}`);
+
+  const bulk = () => {
+    const qty = Math.min(MAX_BULK, Math.max(1, parseInt($("qty").value, 10) || 1));
+    $("qty").value = qty;
+    const seen = new Set();
+    while (seen.size < qty) seen.add(generateDigits());
+    $("list").value = [...seen].map(format).join("\n");
+  };
+
+  // Accepts 9 digits, optionally with +351 / 00351 / 351 and spaces, dots or dashes.
+  const validate = (raw) => {
+    const s = raw.trim();
+    if (!s) return null;
+    if (/[^\d\s+().-]/.test(s)) return { ok: false, msg: "Contém caracteres inválidos." };
+    let d = s.replace(/[\s().-]/g, "");
+    if (d.startsWith("+351")) d = d.slice(4);
+    else if (d.startsWith("00351")) d = d.slice(5);
+    else if (d.length === 12 && d.startsWith("351")) d = d.slice(3);
+    if (d.includes("+")) return { ok: false, msg: "Indicativo inválido (só +351 é aceite)." };
+    if (d.length !== 9) return { ok: false, msg: `Tem ${d.length} dígitos, devia ter 9.` };
+    if (!MOBILE_PREFIXES.includes(d.slice(0, 2))) {
+      return { ok: false, msg: `Prefixo ${d.slice(0, 2)} não é de telemóvel (91, 92, 93 ou 96).` };
+    }
+    return { ok: true, msg: `✓ Formato válido: +351 ${spaced(d)}` };
+  };
+
+  $("gen").addEventListener("click", generate);
+  $("copy").addEventListener("click", copyCurrent);
+  numberEl.addEventListener("click", copyCurrent);
+  numberEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyCurrent(); }
+  });
+  prefixEl.addEventListener("change", generate);
+  formatEl.addEventListener("change", () => {
+    render();
+    if ($("list").value) $("list").value = $("list").value.split("\n")
+      .map((l) => format(l.replace(/\D/g, "").slice(-9))).join("\n");
+  });
+  $("bulk").addEventListener("click", bulk);
+  $("copyBulk").addEventListener("click", () => {
+    if (!$("list").value) bulk();
+    copyText($("list").value, "Lista copiada");
+  });
+  $("check").addEventListener("input", (e) => {
+    const r = validate(e.target.value);
+    const out = $("checkResult");
+    out.textContent = r ? r.msg : "";
+    out.className = "result " + (r ? (r.ok ? "ok" : "bad") : "");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "g" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) generate();
+  });
+
+  generate();
+})();
+</script>
+</body>
+</html>
