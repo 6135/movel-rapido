@@ -9,12 +9,12 @@
 <style>
   :root {
     --bg: #f6f7f4; --card: #fff; --ink: #1d1f1c; --muted: #6b6f68;
-    --line: #dcdfd8; --accent: #0a7a4b; --accent-ink: #fff; --warn: #8a5a00; --warn-bg: #fff6e0;
+    --line: #dcdfd8; --accent: #0a7a4b; --accent-ink: #fff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #141613; --card: #1d201c; --ink: #e9ece6; --muted: #9aa095;
-      --line: #30352e; --accent: #2fbf7d; --accent-ink: #0b1a12; --warn: #f2c66b; --warn-bg: #2a2416;
+      --line: #30352e; --accent: #2fbf7d; --accent-ink: #0b1a12;
     }
   }
   * { box-sizing: border-box; }
@@ -59,7 +59,6 @@
   }
   .result { margin-top: 8px; font-weight: 600; min-height: 1.5em; }
   .ok { color: var(--accent); } .bad { color: #c0392b; }
-  .note { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: .85rem; }
   footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 24px; }
 </style>
 </head>
@@ -117,12 +116,6 @@
     <div id="checkResult" class="result" aria-live="polite"></div>
   </section>
 
-  <p class="note">
-    ⚠️ Os números de telemóvel não têm dígito de controlo (ao contrário do NIF ou do CC).
-    "Válido" quer dizer apenas que o formato e o prefixo estão corretos.
-    Um número gerado pode pertencer a uma pessoa real. Usa-os só em ambientes de teste —
-    não lhes envies SMS nem lhes ligues.
-  </p>
 
   <footer>Tudo corre no teu browser. Nada é enviado para nenhum servidor.</footer>
 </main>
